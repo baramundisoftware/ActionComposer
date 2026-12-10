@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<baramundiDeployScript Version="2420" LastChange="06.12.2026 06:15:40">
+<META>
+<INFO Vendor="" Name="Deploy the AI setup file" Version="" Author="" Comment=""/>
+<STATICVARS LoadInstallIni="1">
+<BMSVars></BMSVars>
+</STATICVARS>
+</META>
+<ACTIONS>
+<ACTION type="RunEmbeddedCmd" level="0" breakpoint="0" ignore_error="0" comment="0" is_included="0" logging_enabled="1">
+<DATA>
+<SCRIPT>set &quot;AC={%ProgramData%}\ActionComposer&quot;
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command &quot;$i=Get-Item -LiteralPath $env:AC -Force -ErrorAction SilentlyContinue; if ($i -and -not $i.PSIsContainer -and ($i.Attributes -band 1024) -eq 0) { try { if ($i.IsReadOnly -and -not $i.LinkType) { [IO.File]::SetAttributes($env:AC,'Normal') }; [IO.File]::Delete($env:AC) } catch { } }; exit 0&quot;
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command &quot;exit [int]($null -ne (Get-Item -LiteralPath $env:AC -Force -ErrorAction SilentlyContinue))&quot;
+if errorlevel 1 rd /s /q &quot;%AC%&quot;
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command &quot;exit [int]($null -ne (Get-Item -LiteralPath $env:AC -Force -ErrorAction SilentlyContinue))&quot;
+if errorlevel 1 exit /b 1
+exit /b 0</SCRIPT>
+<RETURNCODES>0</RETURNCODES>
+<VARNAME></VARNAME>
+<OPTIONS>1</OPTIONS>
+<HIDDENEXECUTION>1</HIDDENEXECUTION>
+</DATA>
+</ACTION>
+<ACTION type="RunEmbeddedCmd" level="0" breakpoint="0" ignore_error="0" comment="0" is_included="0" logging_enabled="1">
+<DATA>
+<SCRIPT>set &quot;AC={%ProgramData%}\ActionComposer&quot;
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command &quot;$ErrorActionPreference='Stop'; $s=New-Object System.Security.AccessControl.DirectorySecurity; $s.SetAccessRuleProtection($true,$false); $s.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule((New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-544')),'FullControl','ContainerInherit,ObjectInherit','None','Allow'))); $s.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule((New-Object System.Security.Principal.SecurityIdentifier('S-1-5-18')),'FullControl','ContainerInherit,ObjectInherit','None','Allow'))); $s.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule((New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-545')),'ReadAndExecute','ContainerInherit,ObjectInherit','None','Allow'))); [void][System.IO.Directory]::CreateDirectory($env:AC,$s)&quot;
+if errorlevel 1 exit /b 1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command &quot;$i=Get-Item -LiteralPath $env:AC -Force -ErrorAction SilentlyContinue; $a=Get-Acl -LiteralPath $env:AC -ErrorAction SilentlyContinue; $d=$a.GetSecurityDescriptorSddlForm('Access'); exit [int](-not ($i -and $a -and $i.PSIsContainer -and ($i.Attributes -band 1024) -eq 0 -and @('S-1-5-32-544','S-1-5-18') -contains $a.GetOwner([Security.Principal.SecurityIdentifier]).Value -and $d.Length -eq 57 -and $d.StartsWith('D:P(',[StringComparison]::Ordinal) -and $d.Contains('(A;OICI;FA;;;BA)') -and $d.Contains('(A;OICI;FA;;;SY)') -and $d.Contains('(A;OICI;0x1200a9;;;BU)')))&quot;
+if errorlevel 1 exit /b 1
+exit /b 0</SCRIPT>
+<RETURNCODES>0</RETURNCODES>
+<VARNAME></VARNAME>
+<OPTIONS>1</OPTIONS>
+<HIDDENEXECUTION>1</HIDDENEXECUTION>
+</DATA>
+</ACTION>
+<ACTION type="CopyFiles" level="0" breakpoint="0" ignore_error="0" comment="0" is_included="0" logging_enabled="1">
+<DATA>
+<SOURCE>{DIP}\Apl\ActionComposer\ai-setup</SOURCE>
+<DESTINATION>{%ProgramData%}\ActionComposer</DESTINATION>
+<FILES>ai-setup.json</FILES>
+<OPTIONS>1</OPTIONS>
+</DATA>
+</ACTION>
+<ACTION type="RunEmbeddedCmd" level="0" breakpoint="0" ignore_error="0" comment="0" is_included="0" logging_enabled="1">
+<DATA>
+<SCRIPT>set &quot;AC={%ProgramData%}\ActionComposer&quot;
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command &quot;$f=@(Get-ChildItem -LiteralPath $env:AC -Force); exit [int](-not ($f.Count -eq 1 -and $f[0].Name -ceq 'ai-setup.json' -and -not $f[0].PSIsContainer -and ($f[0].Attributes -band 1024) -eq 0))&quot;
+if errorlevel 1 exit /b 1
+icacls &quot;%AC%\ai-setup.json&quot; /reset || exit /b 1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command &quot;$f=@(Get-ChildItem -LiteralPath $env:AC -Force); exit [int](-not ($f.Count -eq 1 -and $f[0].Name -ceq 'ai-setup.json' -and -not $f[0].PSIsContainer -and ($f[0].Attributes -band 1024) -eq 0))&quot;
+if errorlevel 1 exit /b 1
+exit /b 0</SCRIPT>
+<RETURNCODES>0</RETURNCODES>
+<VARNAME></VARNAME>
+<OPTIONS>1</OPTIONS>
+<HIDDENEXECUTION>1</HIDDENEXECUTION>
+</DATA>
+</ACTION>
+<ACTION type="EndBDS" level="0" breakpoint="0" ignore_error="0" comment="0" is_included="0" logging_enabled="1">
+<DATA>
+<RETURNMESSAGE></RETURNMESSAGE>
+<RETURNMODESTR>1</RETURNMODESTR>
+<RETURNCODESTR></RETURNCODESTR>
+</DATA>
+</ACTION>
+</ACTIONS>
+</baramundiDeployScript>
